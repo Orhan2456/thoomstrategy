@@ -786,6 +786,26 @@
   }
   .treaty-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--gold); cursor: pointer; }
 
+  #pwaModal .modal-card { max-width: 620px; gap: 14px; }
+  #pwaModal [hidden] { display: none; }
+  #pwaModal section { font-size: 13px; line-height: 1.5; color: var(--text-sub); }
+  #pwaModal section + section { border-top: 1px solid var(--border-subtle); padding-top: 14px; }
+  #pwaModal h3 { margin: 0; font-size: 14px; color: var(--text-main); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #pwaModal p { margin: 5px 0 10px; }
+  #pwaModal details { margin-top: 10px; }
+  #pwaModal summary { color: var(--gold-soft); cursor: pointer; }
+  #pwaModal ol { padding-left: 20px; overflow-wrap: anywhere; user-select: text; }
+  #pwaModal li + li { margin-top: 6px; }
+  #pwaModal button { color: var(--text-main); }
+  #pwaModal button.primary { color: #0b1120; }
+  .pwa-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pwa-files { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr)); gap: 6px; }
+  @media (max-width: 480px) {
+    #pwaModal .modal-card { padding: 14px; }
+    #pwaModal .pwa-actions button, #btnDlGame { flex: 1 1 auto; min-height: 42px; }
+    #btnDlGame { width: 100%; }
+  }
+
   /* Mobil Uyum */
   @media (max-width: 760px) {
     #topBar { padding: 4px 6px; }
@@ -831,7 +851,7 @@
       <h1>THOOM</h1>
       <p>Pürüzsüz Vektör Dünya Haritası • ~195+ Ülke • Gerçek Liderler • 6 Tarihsel Senaryo • Çevrimdışı PWA</p>
       <div class="badge-row">
-        <span class="badge" id="offlineBadgeMenu">● Çevrimdışı Hazır</span>
+        <span class="badge" id="offlineBadgeMenu">● Hazırlanıyor…</span>
         <span class="badge gold" id="mapQualityBadge">◆ Vektör Harita Hazırlanıyor</span>
         <span class="badge info">10 Harita Modu</span>
         <span class="badge purple">Eyalet • Bina • Antlaşma</span>
@@ -881,7 +901,7 @@
       <button class="primary" id="btnStartGame" style="padding:11px 30px; font-size:15px;">▶ Oyuna Başla</button>
       <button id="btnContinueSave">📂 Kayıtları Aç</button>
       <button id="btnLoadHD10m" title="Ultra yüksek çözünürlüklü 1:10m Natural Earth sınırlarını indir">🗺️ 10m Ultra HD</button>
-      <button id="btnOpenPWA">📲 İndir & PWA</button>
+      <button id="btnOpenPWA">📲 İndir ve kur</button>
       <button id="btnOpenAbout">ℹ️ Hakkında</button>
     </div>
   </div>
@@ -915,7 +935,7 @@
     <button class="ghost icon-btn" id="btnFormTop" title="Ülke Formlama Kararları">👑</button>
     <button class="ghost icon-btn" id="btnEditorTop" title="Lider & Ülke Editörü">✏️</button>
     <button class="ghost icon-btn" id="btnSaveTop" title="5 Kayıt Yuvası & JSON">💾</button>
-    <button class="ghost icon-btn" id="btnPwaTop" title="İndir & PWA Kur / HD Harita">📲</button>
+    <button class="ghost icon-btn" id="btnPwaTop" title="İndir ve kur / HD harita">📲</button>
     <button class="ghost icon-btn" id="btnMuteTop" title="Ses Aç/Kapat">🔊</button>
     <button class="ghost icon-btn" id="btnMenuTop" title="Ana Menü">🏠</button>
   </div>
@@ -1028,38 +1048,51 @@
 <!-- ============================================================
      MODALLAR
      ============================================================ -->
-<!-- PWA & HD Harita Modalı -->
+<!-- İndirme, uygulama kurulumu ve harita seçenekleri -->
 <div class="modal-backdrop" id="pwaModal">
-  <div class="modal-card">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pwaTitle">
     <div class="modal-header">
-      <h2>📲 İndir, Çevrimdışı PWA & Harita Kalitesi</h2>
-      <button class="ghost" onclick="closeModal('pwaModal')">✕</button>
+      <h2 id="pwaTitle">Thoom’u indir ve kur</h2>
+      <button class="ghost" aria-label="Kapat" onclick="closeModal('pwaModal')">✕</button>
     </div>
-    <div style="font-size:12.5px; color:var(--text-sub); line-height:1.5;">
-      Thoom gerçek dünya vektör sınırlarını (<strong>Natural Earth</strong>) tarayıcınızın <strong>IndexedDB</strong> veritabanında ve <strong>Service Worker</strong> önbelleğinde saklar; ilk indirmeden sonra %100 çevrimdışı açılır.
-    </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-      <button class="primary" id="btnInstallPWA" disabled>📲 Thoom Uygulamasını Kur</button>
-      <button class="info" id="btnModalHD50">🗺️ 50m HD Yükle</button>
-      <button class="info" id="btnModalHD10">🛰️ 10m Ultra HD (3.5 MB)</button>
-      <span class="badge info" id="swStatusBadge">SW kontrol ediliyor...</span>
-    </div>
-    <div style="font-size:12px; color:var(--gold-soft); font-weight:700;">Tek Tıkla Dosya İndir</div>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px;">
-      <button class="success" id="btnDlIndex">⬇ index.html</button>
-      <button class="success" id="btnDlSw">⬇ sw.js</button>
-      <button class="success" id="btnDlManifest">⬇ manifest.json</button>
-      <button class="success" id="btnDlIcon">⬇ icon.svg</button>
-    </div>
-    <div style="background:rgba(7,14,28,0.85); border:1px solid var(--border); border-radius:10px; padding:11px; font-size:12px; line-height:1.55;">
-      <strong style="color:var(--gold-soft);">3 Adımda Çevrimdışı Kurulum:</strong>
-      <ol style="margin:5px 0 0; padding-left:18px; color:var(--text-sub);">
-        <li>4 dosyayı (<code>index.html</code>, <code>sw.js</code>, <code>manifest.json</code>, <code>icon.svg</code>) aynı klasöre koyun.</li>
-        <li>GitHub Pages veya yerel sunucuda (<code>python -m http.server 8080</code>) açın.</li>
-        <li>Tarayıcıdan <strong>"Thoom Uygulamasını Kur"</strong> veya mobilde <strong>"Ana Ekrana Ekle"</strong> deyin.</li>
-      </ol>
-      <button class="ghost" style="margin-top:8px;" id="btnClearGeoCache">🗑 Önbellekteki Haritayı Temizle</button>
-    </div>
+    <section>
+      <h3>Bilgisayarda oyna</h3>
+      <p>İndirdiğiniz HTML dosyasını tarayıcıda açın. Temel harita internet olmadan da çalışır. Oyun kayıtlarını ayrıca “Kayıtları Aç” menüsünden aktarabilirsiniz.</p>
+      <button class="primary" id="btnDlGame">⬇ Oyunu indir (.html)</button>
+    </section>
+    <section>
+      <h3>Uygulama olarak kur <span class="badge info" id="swStatusBadge">Kontrol ediliyor…</span></h3>
+      <p id="installHelp" role="status"></p>
+      <div class="pwa-actions">
+        <button class="primary" id="btnInstallPWA" hidden>📲 Thoom’u kur</button>
+        <button id="btnDlZip">⬇ PWA paketini indir (.zip)</button>
+      </div>
+      <details>
+        <summary>Kurulum adımları ve ayrı dosyalar</summary>
+        <ol>
+          <li>ZIP paketini bir klasöre çıkarın. Tüm dosyaları bir arada tutun.</li>
+          <li>Klasörü bir HTTPS sitesinde yayımlayın. Bilgisayarda denemek için Python yüklüyse klasörde <code>python -m http.server 8080 --bind 127.0.0.1</code> komutunu çalıştırıp <code>http://127.0.0.1:8080/</code> adresini açın.</li>
+          <li>“Thoom’u kur” düğmesini veya tarayıcı menüsündeki kurulum seçeneğini kullanın. iPhone ve iPad’de Safari’de Paylaş → Ana Ekrana Ekle yolunu izleyin.</li>
+        </ol>
+        <div class="pwa-files">
+          <button id="btnDlIndex">index.html</button>
+          <button id="btnDlSw">sw.js</button>
+          <button id="btnDlManifest">manifest.json</button>
+          <button id="btnDlIcon">icon.svg</button>
+          <button id="btnDl192">icon-192.png</button>
+          <button id="btnDl512">icon-512.png</button>
+        </div>
+      </details>
+    </section>
+    <section>
+      <h3>Harita kalitesi</h3>
+      <p>HD haritaları ilk kez yüklemek için internet gerekir. Tarayıcınız destekliyorsa haritalar bu cihazda saklanır.</p>
+      <div class="pwa-actions">
+        <button class="info" id="btnModalHD50">50m HD yükle</button>
+        <button class="info" id="btnModalHD10">10m Ultra HD yükle</button>
+        <button class="ghost" id="btnClearGeoCache">Harita önbelleğini temizle</button>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -1274,60 +1307,162 @@ const SFX = {
 // ============================================================
 // 2. SERVICE WORKER, PWA & INDEXEDDB VEKTÖR ÖNBELLEK
 // ============================================================
-let deferredInstallPrompt = null;
 const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="38" fill="#070e1c"/><circle cx="96" cy="96" r="70" fill="#101f38" stroke="#eab308" stroke-width="8"/><text x="96" y="124" font-size="90" text-anchor="middle" fill="#facc15" font-family="Arial,sans-serif" font-weight="900">T</text></svg>`;
+const ICON_192 = 'iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAMAAABlApw1AAADAFBMVEVMaXEIDBwFDxoGDhsADhoHDhwHDRsHDhwHDh4HDhwHDhsHDRsAACcFDhsHDhwHDRsGDRsGDBwGDRsIERkHDhwEDh0HDhsHDhsHDhsGDhwJDRsHDRsGDhwGDhwAESMIDBwHDhoGDhsGDRwHDxsHDhsHDRwFDh0HDRsGDhsGDRsFCxwGDRsGDRwHDRwGDhsEDhwGDhsGDxsGDRsHDRsHDRwHDxsFDxkGDRsHDhwQHzjqswj6zBXovxeBcieDdCcmLzXpsgjmsAjnsQgSFRsRIDjapwkIDxzgrAraqAsdKDQQFBvirQkZJTUbJjUWIzYkLDQeHxqMeyUsKRimgg7ZpwsgIBoNExspJxlHRCzZpgnosghZShXYpQl/cSfRoQqnhRfjrgq+lAt2ZCJkWCU0NzALERsUIjfaqAkfKTVhViY1OS9oWySMcx3FmAscHhp4XxKkgA6Kch2phxcTITfPnwrBlgyDaBGHaxHXpwzInRC6jwzMnQsvKxhNQRWWehp2XhIyNjDWpAogKjXSoQo3MBhVTinAlQucfRlzXBNFQyxYSRVSTCnbqQvHmgutiRbcqgrJmwuGahDeqwpZUSjUogqFbh7KnQ94YRJXRxWJbBGIcR1xYCNbTBWTcxBEOhY8PC8/NxdxWxNBQC0zLRlvYCNLPxayig0iIRlMSCoqMDJhTxSQdhwrMTLDlQwUFxrksAmviQ0iKzRYUCmbeg/GmxCqhxZPSiqfgRg8NRd6YhKphA4lLjPLng+lhBdgVibHmxB5YBK4jgxqVhPVowo5Oy8kIxkjKzS3jQyyjRTdqgpcUiddTRRzYiNcTBSwixWKbRFmWSWUdBCuixVDQi0bHRq2jQyBZhHbqQnNngt6ZyF9aSCshg5eVCduXyMmJRnGmhBuWROffQ5fThTTogqefA5COBdlUhNqXSNURRYxNTFvWhOUeRsxLBg+Pi6jgxdSRBY5MxiCbB84MRiAZhGBax8uKxhGPBaYfBqHcB2WdQ+PcRCqhA6kgxd2aymCcyd1XRJPekv7AAAAOHRSTlMAPTDmCfzu/iCz+cwGLo/R3VCSHbYz9/jYfTeAouwOP2jCvmWMiBHx55Yr5ODPeTXoVLiuqkAyb77KIOkAAAAJcEhZcwAACxMAAAsTAQCanBgAAArkSURBVHja5Z13QFRHHscfSlVQBMTeS0wIaXe5m9lr4K70BQLShANpUg2ggg3QICpgR8XeYo0asfeeGGPU6BnN5XLp7XLJpV7qdZK8ee8tu+zulNfO79/MzO+zzLw37X1/HGdPro8O7hbQ3de9C1BBXdx9uwd0GzzIlSNU335DVAncCmRIv7740fs/0BtoSPeP8MQK36e/G9CYPLwedDr8no8ATSqgk1Phj/RzAxqVR/+RjuN/+CGgYY162EH43n5A4+pv96nqGQw0r652nkf3BQEdaFSHY3nQPUAXcnfpIP5AoBMF2iTwcQe60T02epFnZ6AjBVmNZO+uQFfq6t0O4F6gM/m1e/8C3amHNP6BnfUH8NBIPXegH9RNMn920yOAm/gsfQToUl4o/k4e+gQAPXmAn7GuOGnz9VXfJ15YmlYQbTBEF6QtvZD4/ar1m5NYt/Nz/h3M8h/wRvqNHQWGDpS240b6JZYrtJ/ex32Y/fC7337G4FAr3nuH2b/igR8B2OyfVJ942uC0Kk98zaTR3j/uX7H47csmGjA1cRaL/8MPWy39aCvJr0kcbSDQ6MSaMNq2+7QBDKGrwrh7kYFYr1w00rU+tG3/thdNBftWpRmoNKaMCqGXK/coza/fYDv80DfPVLw+tzEvrjAGwpjCuLzGudsqsg6H2kbYQoPgwg0mLht2fYV1OCGHa3OfjYU2Fbspt/ZciHWZOenkY2EY14206OczrCKZNv+FOuhAB16bP82q4Ix60iiGcwFkBaP+3v7JEzF/wQTolEwvlT7RrvC4fxhJJ3Tdicp9M6XdI/GIs9H/pAlzF4+zrGHKRqJAgrn7CUolr7HsyVdWPgWxtfe7ZsvRsyyZIBRfjmA3qNrytTvtmhkSyXzNcjRUJuDHMoDDPwZrCrfo+jkxkFgxORHSusI/xH8RcNgTh6nSJlvXRkIqFVa0SuuryseNBxdg35+l7S3+K6TW7FvSGv9plBcgPlvS2MISyETLx0oqfXqnnAAJcyRNZR2AjPRclqTazBT5ABIkc4fx2yBDnZU8GDK2ygXwpWSxe242ZKq86ZKlc708ANWSqWdWJGQs86di7X/cKgdAQob40nzVBJnL9IVI8EQKe4Akcfy2FkFZlCu+EjKTWAPsqxQqj94FZdLR8UIj2Ua2APni+yu8EcqmVPFhdDKfKYA4fwj/BMqoJ0WCKpYAq8XHfyqEChF8yA6gWqi1dReUWUeFkRyewAogWRjAIUVQduWKm3fJjADWCFW+ChXQV0Jzy9gAfCOsHz81KQFgEqZ2IRtZABhfQfVNN0NFZD4nrPSNDACEDhQ+Gyqk4mjnO5FDgM+F7Y+bUDGVCNs19bQAYcL+WxZUUMIwmBFGCbAe1TT2gJIAccJuRRMdgFFYg70GFVWRMC+NogJoEPYflI0fml5ELX9EA7APLcJa7e+f/PvXBPqP/d0WNKUYY6QAOI9+hrX2f6/f/4pAj9mvsxS1PYscwIj+ARGRygPULURr/ChigIvoR8iBygPAP6HWPyAFyJ+J9p/NagCY0d71zHxCgBr0E6yDagDAHNT+dkKAk3z55kh1AMxX+ADKyQCS0CnYSqgOAFyLjm3jiQDK0ITqKbUA9qKJZAMRADpIOgLVAoDo6KCSBKAaDaEFTixBfmetxyyCtfEHTiyPlqMYEggATqBn6ASy2cxvpQC/IasjFk1KzxMAoPtLe6B6APBjtNOID5CElvKNagLsQsv7eGyA3agHTVYTYALqQ1exAd7mS86HagLAY3wYh7AB0P3DF9QFQCuzd3EB3kCdr05dgDg0FC9hAqDF/GGoLgBscbC47wjgBl/uY7UBavlApmIC7ODL5aoNcJMPZD8mAFpMPqs2wCa0sMQDSEIT2Vi1AWLRpD4eC2AzX+pNqDYAREf4x7EArvKl/qU+wCQ+lHQsgFXO7QcpAYD2h8qwAP7Al3pdfYB1fCgbsAAS+VJz1Qc4aH9l3wHADMq5NEOAVD6Uy1gAaEsrT32AYj6URVgA6GpNnPoAp9AVHCyAJXypSPUBCvlQCrAA0DFhrPoAMeiWDxYAen9PVh9gMtpfu7sAdN+FdD+Idf8YXar3F5kGpxJ37q7JHJpOb9PrdBotaCr0uqC5zpc6o50lZRPRov6wXhf12tlWiUGzmsfxNrbGaGVj6xP0XcfdtrWI7irWqg3wLeHmbjq6K6o2wGnC7fVL6IDjgEYOOHbiHjGt0NYR0xzsM7L39H7I9462jlnXYwPEo86XqtODbm1cNaglv2qgrcseZQQAXxvoFjUsAKiu2+BceJIL4JbDHmQPYJbzV85kAhCunG2hu/T3nVoAFXSX/oSVfXikOgDmZrprl+LF12tQFVFffA1D21tjzWrEL1w9XhpGevn7A2cvf8si4fL3bvLr92hhGVGofPx1aIM5g/z6vXB5l2Z/iFR7DI6v7ToEMKJd6tA8pePPQ4ZWaTSfoIAt6Ge4ZVI2ftPzqOW36D7DEqwAipQFyGX0GZawuDdEPKdk/HHoAxrDatpPEe8IX5Ip2InEL3Iv0H6KCL4UzMBKlAP4i/Ax6Fb6z3EFQ4NoxZ5ExeOdtzZwDBCFLn4YWiKViT/yNNMPosFG4ZP0LGU+SZ8kuM+9z8YUYJnwlf5XSgCsxPLGcMqWYZ5BwYF8U/RXYWXLABJEY4yjcse/QPDEvJLCzpqkJkQpa5JU4QEU8hlgaA5TJZrDPAmVsVZ5GTC15zkpEqQqYs+TyNaeBxhFg7nxso2DBfIZJLVtsmSKFlW58sRfInraTokHzE3CUiQmp1/IYRImPv8Nz6TIYtM2RmxhEnubtjNy27QBUC8xmmspZjx/Oy2/UV7bC+1dqVUhw25kKomWmMz9DchmFpmSKTWLZLZGizsiNd9NUcyuc0kJk3+C6azU9rUySV7DVONJqb3piwzWOHnPS2tMlNkwte2dXCV1PG4traMLv26P1NA85GV8y1p80+CaJRZGvyspnqjmnIXSupo/A/imwQS2zQnzLG2bcwgRInPGWlSUnQIIbJuJjLOXWRpnN6/dS3B+VBFu6V5eRWacTWZdvrGddfm4xQex7nbFLr/Vzrp85vuAzLqcmXn8QqfN4ye/VNreAD90DbF5PLF9f721fX/EsbMOL1vHFR2LsCp4Zysgtu+nSKDQlGkjocP02txNHfSmmE03v22xUSRzNU0ChUGAXFEf2U5hMXp6Vum6g43FpwrbDtfMhaeKU5evK53UYjtXSsZbUYAmhQVdEhHjfymTiGQ0UCURCXSlTuOSnD6RPPyZF6MAbRoX+kQ6YdvLQ0miDy3fziSRDotURvENlbjhz9sSDxhlJOsNWCjhfHaIs8GHZJelAGbJpNil83r86qE5jqPPPLT+NmCazotpQrWdTVP3d/hgSts/tWknw8Y8/GVKaXf7eHrZhvLLi9IK2uZr4QVpiy6XbyhLP34byJPSTrdJBT1+gdIiBgB9p3XkOukzsaaPmBrUD+g7tSk3MEh/8Y8aqO/0vh49LBMU++m5A/1fpLjmPHU1DIL8rdOk36enNO8+thLVuwTqJf5AF86m+g7QR/zuHcTf1ot0MQ46+3AdylMHz6Ku/pwdeY/Q+sz0Xm/OvnpoOmV9UA/OoVxHaHZu6uY3kHNGnbw02Y88vHw4Z+XT30174ffkcOT/y2Athd+7nyeHrQf7DO2lheADh/bpyRHK1WXYcK9gX/cuagTeZYBvsNfwYS6udkP8Hxan4a9JdpC/AAAAAElFTkSuQmCC';
+const ICON_512 = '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';
 
-const SW_CODE = `// Thoom v2.0 - Çevrimdışı Service Worker
-const CACHE_NAME = 'thoom-cache-v2';
-const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
-const GEO_HOSTS = ['cdn.jsdelivr.net'];
+const SW_CODE = `// Thoom — yalnızca bu klasördeki oyun dosyalarını çevrimdışı sakla.
+const ROOT = self.registration.scope;
+const PREFIX = 'thoom-app:' + ROOT + ':';
+const CACHE = PREFIX + 'v3';
+const INDEX = new URL('index.html', ROOT).href;
+const FILES = ['index.html', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png']
+  .map(name => new URL(name, ROOT).href);
 
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(FILES.map(url => new Request(url, {cache: 'reload'})));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request).then(res => {
-        if (res && res.status === 200 && (url.origin === location.origin || GEO_HOSTS.includes(url.hostname))) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-        }
-        return res;
-      }).catch(() => caches.match('./index.html'));
-    })
-  );
-});`;
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  url.search = '';
+  url.hash = '';
+  const page = request.mode === 'navigate' && (url.href === ROOT || url.href === INDEX);
+  // Harita istekleri IndexedDB tarafından yönetilir. JSON isteklerine HTML döndürme.
+  if (!page && !FILES.includes(url.href)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const key = page ? INDEX : url.href;
+    if (!page) {
+      const saved = await cache.match(key);
+      if (saved) return saved;
+    }
+    try {
+      const response = await fetch(request);
+      if (response.ok && !response.redirected && !new URL(request.url).search) {
+        await cache.put(key, response.clone()).catch(() => {});
+      }
+      if (response.status >= 500) return (await cache.match(key)) || response;
+      return response;
+    } catch (error) {
+      const saved = await cache.match(key);
+      if (saved) return saved;
+      throw error;
+    }
+  })());
+});
+`;
+
+// Başlangıç sayfasını oyun ve menüler değişmeden önce al.
+// Yerel kopyada eksik dosya istekleri oluşturma. PWA bağlantıları yalnızca index.html içindir.
+const PWA_LINKS = [
+  '<link data-thoom rel="manifest" href="./manifest.json">',
+  '<link data-thoom rel="icon" type="image/svg+xml" href="./icon.svg">',
+  '<link data-thoom rel="apple-touch-icon" href="./icon-192.png">'
+].join('\n');
+const GAME_HTML = (() => {
+  const root = document.documentElement.cloneNode(true);
+  root.querySelectorAll('link[data-thoom]').forEach(link => link.remove());
+  return '<!DOCTYPE html>\n' + root.outerHTML.replace(/\s*<\/head>/, '\n</head>');
+})();
+const INDEX_HTML = GAME_HTML.replace('</head>', () => PWA_LINKS + '\n</head>');
 
 const MANIFEST_JSON = JSON.stringify({
+  id: "./index.html",
   name: "Thoom",
   short_name: "Thoom",
-  description: "Thoom - Gerçek Vektör Haritalı Çevrimdışı Dünya Strateji Oyunu",
+  lang: "tr",
+  description: "Thoom — Gerçek Dünya Strateji Oyunu",
   start_url: "./index.html",
+  scope: "./",
   display: "standalone",
   orientation: "landscape",
   background_color: "#070e1c",
   theme_color: "#070e1c",
-  icons: [{
-    src: "data:image/svg+xml," + encodeURIComponent(ICON_SVG),
-    sizes: "192x192",
-    type: "image/svg+xml",
-    purpose: "any maskable"
-  }]
+  icons: [
+    { src: "./icon-192.png", sizes: "192x192", type: "image/png" },
+    { src: "./icon-512.png", sizes: "512x512", type: "image/png" },
+    { src: "./icon.svg", sizes: "any", type: "image/svg+xml" }
+  ]
 }, null, 2);
+
+function pngBytes(base64) {
+  return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+}
+
+// Aynı içerikler hem ayrı dosyalarda hem çevrimdışı oluşturulan ZIP'te kullanılır.
+const PWA_FILES = [
+  ['btnDlIndex',    'index.html',    'text/html;charset=utf-8', INDEX_HTML],
+  ['btnDlSw',       'sw.js',         'text/javascript;charset=utf-8', SW_CODE],
+  ['btnDlManifest', 'manifest.json', 'application/manifest+json;charset=utf-8', MANIFEST_JSON],
+  ['btnDlIcon',     'icon.svg',      'image/svg+xml;charset=utf-8', ICON_SVG],
+  ['btnDl192',      'icon-192.png',  'image/png', pngBytes(ICON_192)],
+  ['btnDl512',      'icon-512.png',  'image/png', pngBytes(ICON_512)]
+];
+
+// Sabit, küçük dosya kümesi için sıkıştırmasız ZIP (STORE). Harici kitaplık gerektirmez.
+function buildPwaZip() {
+  const utf8 = new TextEncoder();
+  const files = [], directory = [];
+  let offset = 0, directorySize = 0;
+  const now = new Date();
+  const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (const byte of bytes) {
+      crc ^= byte;
+      for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+  for (const [, filename, , content] of PWA_FILES) {
+    const name = utf8.encode(filename);
+    const data = typeof content === 'string' ? utf8.encode(content) : content;
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true);
+    local.setUint16(10, time, true);
+    local.setUint16(12, date, true);
+    local.setUint32(14, crc32(data), true);
+    local.setUint32(18, data.length, true);
+    local.setUint32(22, data.length, true);
+    local.setUint16(26, name.length, true);
+    files.push(local, name, data);
+
+    const entry = new DataView(new ArrayBuffer(46));
+    entry.setUint32(0, 0x02014b50, true);
+    entry.setUint16(4, 20, true);
+    new Uint8Array(entry.buffer).set(new Uint8Array(local.buffer, 4, 26), 6);
+    entry.setUint32(42, offset, true);
+    directory.push(entry, name);
+    directorySize += entry.byteLength + name.length;
+    offset += local.byteLength + name.length + data.length;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, PWA_FILES.length, true);
+  end.setUint16(10, PWA_FILES.length, true);
+  end.setUint32(12, directorySize, true);
+  end.setUint32(16, offset, true);
+  return new Blob([...files, ...directory, end], { type: 'application/zip' });
+}
+
 
 // Kalıcı IndexedDB Harita Deposu
 const GeoDB = {
@@ -1382,42 +1517,104 @@ const GeoDB = {
 };
 
 function setupPWA() {
+  const install = document.getElementById('btnInstallPWA');
+  const help = document.getElementById('installHelp');
   const swBadge = document.getElementById('swStatusBadge');
   const menuBadge = document.getElementById('offlineBadgeMenu');
-  if (location.protocol === 'http:' || location.protocol === 'https:') {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js')
-        .then(() => {
-          swBadge.textContent = '● SW Aktif (Çevrimdışı Hazır)';
-          menuBadge.textContent = '● SW Aktif';
-        })
-        .catch(() => { swBadge.textContent = '● Yerel / Sandbox Modu'; });
-    }
-  } else {
-    swBadge.textContent = '● Dosya Modu (IndexedDB Aktif)';
+  const onWeb = location.protocol === 'https:' || location.protocol === 'http:';
+  const packaged = !!document.querySelector('link[data-thoom][rel="manifest"]');
+  const canRegister = onWeb && packaged && window.isSecureContext && 'serviceWorker' in navigator;
+  let promptEvent = null;
+  let installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let prompting = false;
+
+  function status(text, style = 'info') {
+    swBadge.textContent = text;
+    menuBadge.textContent = '● ' + text;
+    swBadge.className = menuBadge.className = ('badge ' + style).trim();
   }
-  window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    document.getElementById('btnInstallPWA').disabled = false;
+  function updateInstall(message) {
+    install.hidden = installed || prompting || !promptEvent;
+    if (installed) help.textContent = 'Thoom bu cihazda uygulama olarak açıldı veya kuruldu.';
+    else if (message) help.textContent = message;
+    else if (promptEvent) help.textContent = 'Kurulum penceresini açıp tarayıcınızda onaylayın.';
+    else if (!onWeb || !packaged) help.textContent = 'Uygulama olarak kurmak için ZIP paketini çıkarıp içindeki oyunu HTTPS veya localhost üzerinden açın.';
+    else if (!window.isSecureContext) help.textContent = 'Kurulum için bu sayfayı HTTPS veya localhost üzerinden açın.';
+    else if (window.self !== window.top) help.textContent = 'Kurulum için oyunu ayrı bir tarayıcı sekmesinde açın.';
+    else if (!canRegister) help.textContent = 'Bu tarayıcıda çevrimdışı kurulum kullanılamıyor. HTML dosyasını indirerek oynayabilirsiniz.';
+    else help.textContent = 'Tarayıcı menüsünde “Uygulamayı yükle” seçeneğini arayın. iPhone ve iPad’de Safari’de Paylaş → Ana Ekrana Ekle yolunu izleyin.';
+  }
+
+  // Tarayıcının tek kullanımlık kurulum isteğini sayfa yüklenmeden yakala.
+  window.addEventListener('beforeinstallprompt', event => {
+    if (!canRegister || installed || typeof event.prompt !== 'function') return;
+    event.preventDefault();
+    promptEvent = event;
+    updateInstall();
   });
-  document.getElementById('btnInstallPWA').onclick = async () => {
-    if (!deferredInstallPrompt) return;
-    deferredInstallPrompt.prompt();
-    await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-    document.getElementById('btnInstallPWA').disabled = true;
+  window.addEventListener('appinstalled', () => {
+    installed = true;
+    promptEvent = null;
+    updateInstall();
+  });
+  install.onclick = async () => {
+    if (!promptEvent || prompting || installed) return;
+    const event = promptEvent;
+    promptEvent = null;
+    prompting = true;
+    updateInstall('Tarayıcının kurulum penceresini kontrol edin.');
+    let message;
+    try {
+      const result = await event.prompt();
+      const choice = event.userChoice ? await event.userChoice : result;
+      message = choice?.outcome === 'accepted'
+        ? 'Kurulum isteği kabul edildi.'
+        : 'Kurulum iptal edildi. Daha sonra tarayıcı menüsünden tekrar deneyebilirsiniz.';
+    } catch (error) {
+      message = 'Kurulum penceresi açılamadı. Tarayıcı menüsünden kurmayı deneyin veya HTML dosyasını indirin.';
+    } finally {
+      prompting = false;
+      updateInstall(promptEvent ? '' : message);
+    }
   };
-  document.getElementById('btnDlIndex').onclick = () => downloadBlob('<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'index.html', 'text/html;charset=utf-8');
-  document.getElementById('btnDlSw').onclick = () => downloadBlob(SW_CODE, 'sw.js', 'application/javascript;charset=utf-8');
-  document.getElementById('btnDlManifest').onclick = () => downloadBlob(MANIFEST_JSON, 'manifest.json', 'application/manifest+json;charset=utf-8');
-  document.getElementById('btnDlIcon').onclick = () => downloadBlob(ICON_SVG, 'icon.svg', 'image/svg+xml;charset=utf-8');
+
+  document.getElementById('btnDlGame').onclick = () =>
+    downloadBlob(GAME_HTML, 'Thoom.html', 'text/html;charset=utf-8');
+  document.getElementById('btnDlZip').onclick = () => {
+    try { downloadBlob(buildPwaZip(), 'Thoom-PWA.zip'); }
+    catch (error) { toast('ZIP hazırlanamadı. Dosyaları ayrı ayrı indirebilirsiniz.'); }
+  };
+  for (const [buttonId, name, type, data] of PWA_FILES) {
+    document.getElementById(buttonId).onclick = () => downloadBlob(data, name, type);
+  }
   document.getElementById('btnModalHD50').onclick = () => { closeModal('pwaModal'); loadGeoTier('50m', true); };
   document.getElementById('btnModalHD10').onclick = () => { closeModal('pwaModal'); loadGeoTier('10m', true); };
   document.getElementById('btnClearGeoCache').onclick = async () => {
-    await GeoDB.clear();
-    toast('🗑 Önbellekteki haritalar temizlendi.');
+    toast(await GeoDB.clear() ? 'Önbellekteki haritalar temizlendi.' : 'Harita önbelleği temizlenemedi.');
   };
+
+  updateInstall();
+  if (!onWeb || !packaged) return status('Tek dosya');
+  if (!window.isSecureContext) return status('HTTPS gerekli', 'gold');
+  if (!canRegister) return status('Kurulum desteklenmiyor', 'gold');
+
+  function offlineFailed() {
+    status('Çevrimdışı mod hazır değil', 'gold');
+    if (!promptEvent) updateInstall('Kurulum dosyaları yüklenemedi. ZIP paketindeki tüm dosyaları aynı klasörde yayımlayın.');
+  }
+  status('Hazırlanıyor…');
+  navigator.serviceWorker.register('./sw.js', {scope: './'}).then(registration => {
+    const worker = registration.active || registration.installing || registration.waiting;
+    if (!worker) return offlineFailed();
+    function check() {
+      if (worker.state === 'activated') status('Çevrimdışı hazır', '');
+      else if (worker.state === 'redundant' && !registration.active) offlineFailed();
+      else return;
+      worker.removeEventListener('statechange', check);
+    }
+    worker.addEventListener('statechange', check);
+    check();
+  }).catch(offlineFailed);
 }
 
 // ============================================================
@@ -2564,15 +2761,23 @@ function fmtNum(n) {
 }
 
 function downloadBlob(content, filename, mimeType = 'text/plain;charset=utf-8') {
+  let url, link;
   try {
-    const blob = new Blob([content], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    toast(`⬇ ${filename} indiriliyor...`);
-  } catch (e) { toast('Dosya indirilemedi.'); }
+    const blob = content instanceof Blob ? content : new Blob([content], { type: mimeType });
+    url = URL.createObjectURL(blob);
+    link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.hidden = true;
+    document.body.appendChild(link);
+    link.click();
+    toast('İndirme isteği gönderildi (' + filename + ').');
+  } catch (error) {
+    toast('İndirme başlatılamadı. Oyunu doğrudan tarayıcıda açıp tekrar deneyin.');
+  } finally {
+    if (link) link.remove();
+    if (url) setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
 }
 
 function toast(msg) {
@@ -4685,9 +4890,9 @@ window.addEventListener('keydown', e => {
 window.addEventListener('resize', resizeCanvas);
 
 // Başlangıç
+setupPWA();
 window.onload = () => {
   initMenu();
-  setupPWA();
   resizeCanvas();
   bootGeoEngine();
   animFrameId = requestAnimationFrame(animateLoop);
